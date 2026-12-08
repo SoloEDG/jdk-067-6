@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import { tickMs } from '../shared/clock';
-import type { Action, Direction } from '../shared/document';
+import type { Action, Direction, Point, QueuedCommand } from '../shared/document';
 import { addDirection } from '../shared/grid';
 import { initialSession, reviewTurns, sessionReducer } from './session';
 import { initialTurn } from './turn';
@@ -13,10 +13,13 @@ const keyActions: Record<string, Action> = {
   e: 'interact',
 };
 
+const directions = new Set<Action>(['up', 'down', 'left', 'right']);
+
 export function useRelay() {
   const [session, dispatch] = useReducer(sessionReducer, initialSession);
   const { recording, review } = session;
   const running = recording !== null && !recording.paused;
+
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => dispatch({ type: 'tick' }), tickMs);
@@ -30,7 +33,8 @@ export function useRelay() {
       const action = keyActions[event.key.toLowerCase()];
       if (!action) return;
       event.preventDefault();
-      if (event.repeat && action === 'interact') return;
+      // OS key repeat is not a new input; one physical press enqueues once.
+      if (event.repeat) return;
       dispatch({ type: 'queue', action });
     };
     window.addEventListener('keydown', onKey);
@@ -43,11 +47,11 @@ export function useRelay() {
   const active = recording?.active ?? review?.active ?? 1;
   const turn = recording?.turn ?? (review && turns?.[review.tick]) ?? initialTurn(active);
   const divergences = recording ? turn.divergences : (turns?.at(-1)?.divergences ?? []);
-  let current = turn.world.actors[active - 1].position;
-  const route = (recording?.queue ?? []).flatMap(action => {
-    if (action === 'wait' || action === 'interact') return [];
-    current = addDirection(current, action as Direction);
-    return [current];
-  });
-  return { session, dispatch, turn, divergences, active, running, route };
+  const pending: QueuedCommand | null = recording?.pending ?? null;
+  const current: Point = turn.world.actors[active - 1]?.position ?? turn.world.actors[0].position;
+  const route: readonly Point[] = pending && directions.has(pending.action)
+    ? [addDirection(current, pending.action as Direction)]
+    : [];
+
+  return { session, dispatch, turn, divergences, active, running, pending, route };
 }

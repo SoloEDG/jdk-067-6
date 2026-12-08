@@ -35,7 +35,8 @@ export function Timeline({ tapes, live, active, selected, tick, running, onSelec
           {Array.from({ length: roundTicks }, (_, index) => {
             const frame = frames?.[index];
             const type = frame?.action === 'interact' ? ' interaction' : frame?.action === 'wait' ? ' wait' : '';
-            return <i key={index} className={'track-tick' + (frame ? ' recorded' : '') + type} />;
+            const clockWait = frame?.clock && !frame.clock.due ? ' clock-wait' : '';
+            return <i key={index} className={'track-tick' + (frame ? ' recorded' : '') + type + clockWait} />;
           })}
           {(selected === id || (selected === null && active === id)) && <span className="playhead"
             style={{ '--progress': tick / roundTicks * 100 + '%' } as CSSProperties} />}

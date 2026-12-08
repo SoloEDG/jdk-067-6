@@ -9,11 +9,11 @@ export function relayProgress(world: World) {
 }
 
 const roundHints = [
-  '先到北侧信标旁，互动拾取。然后停在踏板 A 上，守住第一道闸门。',
-  '等分身 1 拾取信标，在它身旁互动接过信标，再去踏板 B。',
-  '在分身 2 身边接过信标，沿中间通道穿过双门，前往出口。',
+  '蓝区是双拍钟：拾取北侧信标后，到边界盒左侧相邻格按 E 放入；再去踏板 A 守住闸门 A。',
+  '分身 1 正守住踏板 A。穿过闸门 A 到边界盒红侧按 E 取用，随即把信标放回盒中，再去踏板 B 守住闸门 B。',
+  '双闸门已由分身守住。从蓝区一侧到边界盒取回信标，穿过蓝红两区，把信标送到最右侧出口。',
 ];
 
 export function hintForRound(round: number) {
-  return roundHints[round - 1];
+  return roundHints[round - 1] ?? roundHints[0];
 }

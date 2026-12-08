@@ -6,7 +6,7 @@ export function Mission({ world, active }: { world: World; active: number }) {
     <h2 id="mission-title">撤离目标</h2>
     <p>{hintForRound(active)}</p>
     <div className="objective-progress">
-      <span>完成两次交接</span><strong data-testid="handoff-count">{relayProgress(world)} / 2</strong>
+      <span>经边界盒完成两次接力</span><strong data-testid="handoff-count">{relayProgress(world)} / 2</strong>
     </div>
     <div className="objective-progress">
       <span>携带信标抵达出口</span>

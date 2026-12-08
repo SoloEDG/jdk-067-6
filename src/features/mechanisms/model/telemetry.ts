@@ -9,6 +9,10 @@ export function gateTelemetry(world: World) {
 }
 
 export function beaconTelemetry(world: World, active: number) {
-  if ('position' in world.beacon) return '位于地面';
-  return world.beacon.holder === active ? '当前角色持有' : `分身 ${world.beacon.holder} 持有`;
+  const beacon = world.beacon;
+  if ('box' in beacon) {
+    return beacon.placedBy ? `交接盒内 · 轮次 ${beacon.placedBy} 放入` : '位于边界交接盒';
+  }
+  if ('position' in beacon) return '位于地面';
+  return beacon.holder === active ? '当前角色持有' : `分身 ${beacon.holder} 持有`;
 }

@@ -10,6 +10,12 @@ function describe(outcome: Outcome) {
     case 'miss': return '没有接到信标';
     case 'pick': return '拾取地面信标';
     case 'drop': return '放下信标';
+    case 'box-place': return '把信标放入边界交接盒';
+    case 'box-pick': return '从边界交接盒取得信标';
+    case 'box-lost': return outcome.reason === 'arbitration'
+      ? `交接盒同拍仲裁落后于轮次 ${outcome.winner ?? '?'}`
+      : '失去交接盒取用资格';
+    case 'clock-wait': return `${outcome.zone === 'blue' ? '蓝区双拍' : '红区'}时钟等待到第 ${outcome.nextTick} 拍`;
     case 'move': return '前进一格';
     case 'wait': return '原地等待';
   }

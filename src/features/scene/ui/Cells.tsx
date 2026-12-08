@@ -11,7 +11,7 @@ export function Cells({ level, interactive, onTile }: {
     ['信标点', level.beacon],
     ['踏板 A', level.plates.A],
     ['踏板 B', level.plates.B],
-    ['闸门 A', level.gates.A],
+    ['边界交接盒与闸门 A', level.gates.A],
     ['闸门 B', level.gates.B],
     ['出口', level.exit],
   ] as const;
@@ -19,10 +19,15 @@ export function Cells({ level, interactive, onTile }: {
     const point = { x, y };
     const id = x + ':' + y;
     const label = landmarks.find(([, position]) => samePoint(position, point))?.[0];
-    if (tile === '#') return <span className="cell wall" key={id} aria-hidden="true" />;
-    return <button type="button" key={id} className={'cell floor' + (x > 9 ? ' chamber-east' : x > 5 ? ' chamber-central' : '') + (y === 4 ? ' corridor' : '')}
+    const zoneClass = point.x <= level.boundaryBox.x ? 'zone-blue' : 'zone-red';
+    if (tile === '#') return <span className={`cell wall ${zoneClass}`} key={id} aria-hidden="true" />;
+    return <button type="button" key={id}
+      className={'cell floor ' + zoneClass + (x > 9 ? ' chamber-east' : x > 5 ? ' chamber-central' : '') + (y === 4 ? ' corridor' : '')}
       disabled={!interactive}
-      tabIndex={label ? undefined : -1} aria-label={label ? `前往${label}` : `前往 ${x},${y}`}
-      data-tile={id} onClick={() => onTile(point)} />;
+      tabIndex={label ? undefined : -1}
+      aria-label={label ? `前往${label}` : `前往 ${x},${y}`}
+      data-tile={id}
+      data-zone={zoneClass.replace('zone-', '')}
+      onClick={() => onTile(point)} />;
   }));
 }

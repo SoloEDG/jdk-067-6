@@ -4,11 +4,12 @@ import { Mission } from '../features/goals';
 import { RelayStatus } from '../features/mechanisms';
 import { Timeline } from '../features/recording';
 import { Board, station } from '../features/scene';
+import { BoundaryClock } from '../features/clockworks';
 import { Controls } from './Controls';
 import { useRelay } from './useRelay';
 
 export function Workspace() {
-  const { session, dispatch, turn, divergences, active, running, route } = useRelay();
+  const { session, dispatch, turn, divergences, active, running, pending, route } = useRelay();
   const { review, recording, tapes } = session;
   const { world } = turn;
 
@@ -25,7 +26,7 @@ export function Workspace() {
     <div className="game-layout">
       <section className="game-stage" aria-labelledby="stage-title">
         <header className="stage-head">
-          <div><h2 id="stage-title">{station.name}</h2><p>点选地板或用方向键移动 · 在信标旁按 E 互动</p></div>
+          <div><h2 id="stage-title">{station.name}</h2><p>蓝区每两拍接收一次移动，红区每拍可移动；方向键/点选只保留一条排队指令，在边界盒旁按 E 交接信标</p></div>
           {recording && <span className={'recording-indicator ' + (running ? 'running' : '')}>
             {recording.paused ? '已暂停' : recording.edit ? '正在重录' : '正在录制'}
           </span>}
@@ -37,8 +38,10 @@ export function Workspace() {
           <span><i className="legend-player" />当前角色</span>
           <span><i className="legend-ghost" />过去分身</span>
           <span><i className="legend-beacon" />信标</span>
+          <span><i className="legend-box" />共用交接盒</span>
           <span><i className="legend-exit">↗</i>出口</span>
         </div>
+        <BoundaryClock level={station} world={world} active={active} pending={pending} />
         <Controls active={active} world={world} total={tapes.length} recording={recording !== null}
           paused={recording?.paused ?? false} interval={recording?.edit?.interval}
           onStart={() => dispatch({ type: 'start' })} onPause={() => dispatch({ type: 'pause' })}
